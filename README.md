@@ -35,7 +35,7 @@ from the failures in the template's public dev trajectories.
 | First delivery | `harness.py`, `extras.first_note` | `PT_FIRST` | When every named file is there and at rest, the checks of names, columns, routes, tables, limits and overlaps run once and their report comes with the next command output. Before, they came only in the review. |
 | Overlaps | `ptools/clash.py`, `extras.clash_report` | `PT_CLASH` | Reads the exported IFC model, lists each pair of solids that overlap by more than 2 mm, counts the separate groups of each network, and names the items that lie on a wall or column with no gap. |
 | Early draft | `harness.py` | `PT_EARLY_CALLS` | After 70 tool calls with no file, the run stops and continues with a request for a first complete version. |
-| Context trim | `context-trim.ts` | `PT_TRIM_KEEP`, `PT_TRIM_TOKENS` | Past 150,000 tokens (at most half of the context window), the output of older tool calls is cut to its first lines in one large step. Small frequent cuts break the prompt cache and cost more than they save. |
+| Context trim | `context-trim.ts` | `PT_TRIM_KEEP`, `PT_TRIM_TOKENS` | Past 200,000 tokens (at most half of the context window), the output of older tool calls is cut to its first lines in one large step. Small frequent cuts break the prompt cache and cost more than they save. |
 | Independent audit | `extras.audit_plan`, `harness.py` | `PT_EXAMINERS` | With the switch unset, select one fresh context for complete named outputs when enough time remains. Numerical tables get an independent calculation, models and archives get coverage checks, and other multi-file outputs get consistency checks. An explicit 0 disables this step. `submission.yaml` sets 0: in a dev run it cost 20% of the task and gave no finding. |
 | Short time | `harness.py` | `PT_LATE` | Once, when little time is left (45 minutes, or a fifth of a short limit) and a file that the task names is missing, the run is stopped and continued with a note to write the files now. |
 | Input snapshot | `ptools/snapshot.py` | `PT_CHECKLIST` | Hashes the project's input files at the start (and copies them if they fit), so the review can report a changed or deleted input with the path of its original. Nothing is restored without the model. |
@@ -60,10 +60,15 @@ on words that occur in single dev tasks, so they broke the rule against task
 detection. V15 does not have them. `devtools/test_general.py` fails if such a
 signal comes back.
 
-## Artifacts pending
+## Dev artifacts
 
-Generate artifacts/ with the official eval/run.py and disclose the actual development model and judge in the writeup. Commit the resulting artifacts together with this code. Notebook
-scores and simulated protocol checks are excluded.
+`artifacts/` holds the official kit's output for the 29 public dev tasks, run
+with Gemini Helium through OpenRouter. The judge was Claude Opus 5.5. The mean
+score is 0.513, with one graded run per task, except
+`data-hall-mep-routing-offset`, which ran three times and scored 0 each time
+(the third run is here). 25 tasks used the version before the last two
+corrections, three used the next one and one used this version. Fake-model
+checks and runs with other models are not in `artifacts/`.
 
 ## Local checks without a paid model
 
