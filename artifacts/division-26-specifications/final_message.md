@@ -1,0 +1,15 @@
+Completed the verification updates with no changes to the electrical design or specification documents. The deliverable remains at **`/filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip`** (395,917 bytes, 7 members).
+
+### Updates & Verification Results
+1. **`/tmp/check_limits.py`** (reads values back from `/filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip`):
+   - Added read-back checks for the remaining binding clauses across all six `.docx` specifications and `design_basis.xlsx`, including transformer temperature rises (`115 °C` standard, `80 °C` T-C1 only) and sound reduction (`3 dB`), service and branch SPD ratings (`1200/2000 V`, `40/80 kA`, `115%` MCOV; `700/1200 V`, `20/40 kA`, `120%` MCOV), ground rod dimensions (`10 ft × 3/4 in`), seismic parameters (`Ip = 1.5/1.0`, `SDS = 0.72 g`, `SD1 = 0.44 g`, `60 ohm-m`), meter accuracy/interval (`ANSI C12.20 Class 0.2`, `15 min`), site ambients (`97 °F`/`18 °F`), generator rating/reactance (`150 kW`/`187.5 kVA`, `Xd″ = 0.12 pu`), utility/service transformer data (`1000 kVA`, `250 MVA`, `X/R = 12`, `Z = 5.75%`, `X/R = 6.5`), FEMP efficacies (`120/120/90 lm/W`), `SOW 3.7`/`3.9` cross-references (`01 78 23`, `01 78 24.00 10`, `26 05 48`, `26 08 00`, `26 41 00`, `26 56 00`), MSB duct bank (`6 × 4 in`), and total interior area (`38,400 ft²`).
+   - Added `L.not_binding(...)` reasons for out-of-scope sections/clauses (`UFGS 26 05 13`, `26 05 19.00 10`, `26 05 33`, `26 05 48`, `26 08 00`, `26 12 19`, `26 23 00`, `26 29 23`, `26 41 00` / `IES-26 12.1–12.3` standalone LPS and `12.2` counterpoise 30 in depth/3 ft offset, `26 56 00` / `IES-26 11.4` exterior lighting, `UFGS 26 05 73 3.2.1` boilerplate 10 kA cutoff overridden by `SOW 3.5`, `UFC 3-550-01`, `UFC 4-010-01` exemptions, and `10 CFR 434`).
+   - Result: **`LIMITS: 264 checked, 0 failed`**.
+   - Note on uncompared items: remaining items printed by the harness under `NOT COMPARED` (94) and `REGISTERED, NOT CHECKED` (37) are either out-of-scope UFGS/UFC/CFR clauses covered by the `L.not_binding` categories above or qualitative/identifier Register entries (e.g., color codes, names, dates, form designations) verified directly in the text and `/tmp/ask_check.json`.
+2. **`/tmp/ask_check.json`**:
+   - Replaced the short `A18` quote and updated `A19` with exact verbatim multi-word quotes from `specs/26 05 73.docx` and `specs/26 32 15.docx` table 0.
+   - `python3 /tmp/ptools/ask_check.py /tmp/ask_check.json ...`: **`ASK CHECK: 36 of 36 points have proof`**.
+3. **Register & archive**:
+   - `Register`: **206 atomic rows, 0 rows to split or rewrite** (`check_register.py`).
+   - `unzip -t /filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip`: **7 entries OK, no errors**.
+   - Existing open items remain documented with owner, action, and closing condition on the `Findings` sheet (`design_basis.xlsx`).

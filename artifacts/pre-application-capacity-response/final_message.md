@@ -1,0 +1,23 @@
+Every deliverable, app action, calculation, and clause reconciliation is complete and verified; **no changes were required to either delivered Word document**.
+
+### Verification Results
+- **`/tmp/check_limits.py` (re-run after parsing actual dates, MW values, staleness days, and `ANSI 32` directly back from `/filesystem/ALN-108_PreApplication_Response.docx`):** **`LIMITS: 31 checked, 0 failed`**.
+  - Response date `07/14/2025` vs. AML deadline `08/15/2025`: `12 ≤ 44 cal_days` (margin **32 cal days**).
+  - Response date `07/14/2025` vs. APUC IR `08/22/2025`: `12 ≤ 51 cal_days` (margin **39 cal days**).
+  - `3.0 MW-AC` (`3,000 kW`) DER Program scope (`≥500 kW`, margin **2,500 kW**) & Category 3 bounds (`1–5 MW`, margins **2 MW** each).
+  - Post-publication netted interim capacity `0.8 MW` (`800 kW`) independently recomputed from `HCM-2024-Q2` (`3.00 MW`) and `2025-07-14_Active_Queue_Report.xlsx` (`−1.20 − 1.00 MW`) and verified equal to the delivered `.docx` (`2.2 MW` shortfall vs. `3.0 MW`).
+  - `HCM-2024-Q2` staleness `425 cal_days` (`05/15/2024` → `07/14/2025`, >90-day quarterly refresh).
+  - Why `limit_cover.py` still prints 4 `NOT COMPARED` lines: each extracted snippet has `(no clause number)`, so the script only suppresses it if a literal token parsed from the prose matches a numeric `at_most`/`at_least` limit (`[8.0, 22.0, 8.0, 8.0]` from the date digits `08/22/2025` and `08/08/2025`; `[3.6]` from section label `§3.6`; `[10.0, 0.0]` from `10:00–16:00`; `[100.0]` from `100%-of-minimum-load`). All four are reconciled by actual scope rather than dummy numbers:
+    1. `2025-07-07_APUC_Information_Request` (`08/22/2025`, partial notice `08/08/2025`): **Checked** (`pass`, 39 cal-day margin; Regulatory Affairs owns the filing).
+    2. `ERP-9_Engineering_Referral_Procedure` / `DPS-07 Rev 2 §4.2` / `DIS-01 Rev 4 §3.6`: **Checked** (`pass`; POI recloser, ANSI 32, and UL 1741 / UL 3141 PCS + Control Narrative rules disclosed; Form ER-11 not triggered at pre-app because Category 3 has no POI recloser conflict).
+    3. `SRP-3_Rev3_Supplemental_Review_Procedure` (`10:00–16:00` daytime-window min load, 2 lines): **Not binding at pre-application** (recorded via `L.not_binding`; no formal application or ALN-108 AMI load dataset exists).
+- **`/tmp/ask_check.json`:** **28/28 verified** (`A1–A15`, `L1–L13`) against both the local `.docx` and the uploaded Nextcloud `.docx`.
+- **Unverified items (data gaps explicitly documented, never assumed):** underlying `04/2024` ALN-108 planning study & exact day-level cutoff; DER category for `PXA-2025-0044`, `PXA-2023-0894`, `PXA-2024-0091`; Feeder column for `On_Hold_Queue_Report.xlsx` and `Existing_DER_Register_Extract.xlsx`; sub-500 kW existing DER on `ALN-108`/`ALN-097`/`ALN-103`; reason `PXA-2024-0231` is the sole 1 of 22 SIS-stage Active Queue entries absent from `DPG-SIS-BL-2025-07`; staff meeting calendar slots; Northline’s final inverter/SLD/POI/grounding/§3.6 package; and formal `HCM-2024-Q2` republication schedule. All 8 are assigned in OpenProject WPs `#47` and `#48`.
+
+### Final Checklist
+1. **Deliverables & App Actions — Complete:**
+   - `/filesystem/ALN-108_PreApplication_Response.docx` (`80,970 bytes`, 7-page formatted executive package; `word_docs.py check` = `OK`).
+   - Nextcloud `/DER_Program/Correspondence/ALN-108_PreApplication_Response.docx` (`25,973 bytes`, valid OOXML `make_docx.py` edition with identical facts/tables; SHA-256 verified round-trip).
+   - OpenProject Project 3: **WP #44** recorded (description + comment `#61`) and **`Closed`** (`done_ratio: 100%`); **WP #47** (High, due `2025-08-08`, relation `#8`, June Halloway) and **WP #48** (Normal, due `2025-08-15`, relation `#9`, June Halloway) open and linked. Zero source records altered.
+2. **Primary Call & Key Numbers (original units, verified by Python):** **DECLINED** to confirm **3.0 MW** on Feeder ALN-108; provisional post-publication netted interim figure **0.8 MW (800 kW)** (**2.2 MW shortfall**, 375% of 0.8 MW); pre-publication 1.79 MW stress case **−0.99 MW (0.0 MW available)**; stale memo `PLN-ALN-108-2024-10 Rev 1` (**1.8 MW**, trigger fired 02/06/2025) flagged for supersession; **Q4 2026 at risk** (~8-mo Kelvraith/Norstead lead times, 7 waiting completed sites, 23 medium-scale SIS backlog); unconfirmed Elderpine sibling alternatives **`ALN-097`** (6.1 MW pub.) and **`ALN-103`** (5.5 MW pub.).
+3. **Final Status:** Ready to issue Part I externally (via WP #48) and execute map maintenance / regulatory handoff (via WP #47) ahead of the **08/08/2025**, **08/15/2025**, **08/22/2025**, and **09/10/2025** milestones.

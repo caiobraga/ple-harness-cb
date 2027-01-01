@@ -1,0 +1,18 @@
+Delivered **`/filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip`** (`110,543` bytes) containing the exact five required submittal files:
+
+1. **`lateral_schedule.xlsx`** (`23,768` bytes) — nine worksheets matching `templates/lateral_schedule_template.xlsx` headings:
+   - `DeckZones` (12 rows, 4 distinct deck types: `D22-36/4-4`, `D22-36/7-2`, `D22-36/7-4`, `D20-36/9-4`; `Z22` uses `G'_used = 1.15 × G'_tab = 26.335 kip/in` with unchanged ASD capacity `527.7 plf`)
+   - `ChordSchedule` (12 rows: `C-E2 = PL10x3/4`, `C-N2 = PL5x1/2`, `C-N1 = PL4x3/8`, all other chord/collector lines `PL3x3/8`)
+   - `Piers` (73 active piers from 63 panels in `NDDC-A2_Federated_Model_2026.ifc`; `S14` east `1.5 ft` leg `< 2.0 ft` neglected; `140` E1 embeds, `12` T1 tie-downs including conservative provision at `N101` where `M_OT/M_R = 0.9935`)
+   - `ShearWalls` (72 rows), `Diaphragm` (216 quarter-point rows), `Chords` (144 rows), `Drift` (24 rows), `Convergence` (3 rows: `L1`/`L2`/`L3`), and `Cost` (10 items summing exactly to **`$213,848.62`**)
+2. **`diaphragm_plan.dxf`** (`84,648` bytes) — built on `templates/diaphragm_plan_template.dxf` in feet (`$INSUNITS = 2`) with all seven required non-empty layers (`S-DIAP-SHEAR`, `S-DIAP-ZONE`, `S-WALL-REAC`, `S-CHRD`, `S-COLL`, `S-ANNO-TEXT`, `S-GRID`), both `TRANSVERSE` (`W01`) and `LONGITUDINAL` (`W07`) plans, quarter-point unit shears, wall reactions, chords/collectors, deck zones, and explicit `ASD (0.6W)` labeling.
+3. **`constraint_register.xlsx`** (`12,758` bytes) — sheet `Register` with **110 rows** citing only issued corpus documents and public standards (zero superseded revisions, zero `PC-S01`, zero Hall B study), one literal clause per row, and ≤ 8 numbers per row.
+4. **`calculations.pdf`** (`72,996` bytes) — 5-page US Letter portrait calculation package covering design basis, VE-1 verification, worked `N108` wind/screen-wall parapet cantilever transfer and 12-scenario ASD line loads, convergence study and plot, shear wall reactions and relative deflections, `W01`/`W07` unit shear contour maps, deck/chord/cost/quarter-point tables, and complete 63-panel E1/B1/T1 checks.
+5. **`design_basis.md`** (`10,301` bytes) — includes both required `Spec 01 33 00` §1.6 tables and prose resolutions for all 13 identified document conflicts.
+
+### Key Results & Verification
+- **VE-1 verification (`DIAPH-MT 1.0`, `work/diaph_mt.py`):** 240 elements / 273 nodes, 20.00 kips resultant, 10.00 / 10.00 kips reactions, 185.23 plf max shear, 2.5711 kips max chord force, 0.16690 in max Y displacement (matches criteria §9.8).
+- **Acceptance checks (ASD, level `L2`, `H = 5.0 ft`):** max deck utilization `0.974`, max chord utilization `0.469`, max relative diaphragm deflection `0.5316 in` (`≤ 0.55 in`), max pier drift `0.0411 in` (`≤ 0.84 in`), critical panel `E201` B1 shear `13.770 / 14.00 kips` (achieved via upgrading 40 ft chord `C-E2` to `PL10x3/4`), max T1 tension `29.26 / 88.0 kips`, `L2` vs `L3` convergence `0.196%` (`≤ 5.0%`), `4` deck types (`≤ 4`), installed cost **`$213,848.62`** (`$96,151.38` below the `$310,000` cap and ~$89k below uniform `D18-36/9-4`).
+- **Independent audit (`work/verify_submission.py`):** extracted `output/submission.zip` and re-ran `DIAPH-MT 1.0` directly from the submitted `lateral_schedule.xlsx`, audited all 110 register rows against source file texts, checked DXF layers/labels/extents, PDF page sizes/sections, and Markdown tables — **0 errors, 0 warnings**; visually inspected rendered previews of the DXF and all 5 PDF pages.
+
+Supporting scripts and previews are under `/filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/work/`.

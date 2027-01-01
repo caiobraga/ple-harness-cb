@@ -1,0 +1,13 @@
+All deliverables, OpenProject actions, and checks are complete and verified.
+
+### Status of the 4 Uncompared `limit_cover.py` Snippets
+Confirmed by full-text search that none of the 4 snippets binds Corwyn Office Complex PV (`PXA-2023-0629`); all 4 remain explicitly marked `L.not_binding(...)` in `/tmp/check_limits.py` (they still appear in `limit_cover.py`'s output only because the tool leaves unnumbered `clause=""` entries unmatched unless a numeric value coincides with an active limit):
+- `SRP-3_Rev3_Supplemental_Review_Procedure` §4 (two sentences — `10:00–16:00` daytime minimum-load screen): supplemental-review screen unrelated to Corwyn PTO.
+- `2025-07-07_APUC_Information_Request` p.2 (`08/22/2025` response deadline for `09/10/2025` APUC briefing): program-wide regulatory request, not a Corwyn PTO limit.
+- `ERP-9_Engineering_Referral_Procedure` p.5 (Precedent Register note on ANSI 32 directional-power element for `DIS-01 §3.6` controlled-capacity enforcement): Corwyn is full 700 kW ac nameplate export with utility-owned POI recloser installed under `ISA §5.1`, and recloser settings are excluded under separate review.
+
+### Final Summary
+- **Determination (record as of 07/14/2025):** **YES — Permission to Operate for Corwyn Office Complex PV (`PXA-2023-0629`) can issue on 08/04/2025**, excluding the four matters under separate review (RTU/POI recloser installation/config/tests; POI recloser settings & coordination study; queue position; SIS & conditions).
+- **Word memo delivered:** `/filesystem/Corwyn_PTO_Memo.docx` (`DER-PTO-2025-0629`, Rev 0; 7 pages, 32 KB; `word_docs.py check` → `OK`; blank signature/license/seal block for the reviewing P.E.).
+- **OpenProject work package:** **#47** in **DER Program Backlog Review** (project ID `3`) — re-read and confirmed (`Task`, `High`, `New`, Assignee: Lena Kovalchuk, `2025-07-14` to `2025-08-04`), recording the determination, the four exclusions, `CORWYN-01` through `CORWYN-07` (including all obligations for **Corwyn Realty Partners / Brantley Electric (K. Osei)**), the adverse-result hold rule, and non-gating items `INFO-01` / `INFO-02`.
+- **Verification:** `/tmp/check_limits.py` → **`LIMITS: 50 checked, 0 failed`**; `/tmp/ask_check.json` → **34/34 points verified (28/28 quotes verbatim)**. Unverified items due to absent supporting files remain transparently flagged in `CORWYN-01`–`CORWYN-06` (2024/unposted CWO balance, UPS datasheet & RTU load wattage, CGL COI, Rev C drawings & equipment datasheets incl. `β_Vmp` / 2 kV PV wire OD / termination ambient basis / bonding jumpers & labels, witness-test scheduling/cal-cert records & `RM-0629` test sheet / `06/18/2025` review memo, and `CEL-2025-Q3` listing continuity on 07/31/2025).

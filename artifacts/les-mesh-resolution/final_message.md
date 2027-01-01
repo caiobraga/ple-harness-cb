@@ -1,0 +1,9 @@
+Updated `/tmp/check_limits.py` with file-backed checks for the three remaining applicable Ocotillo limits (`CFDME-2025-041_Phase1_report_revB` §5.3, `CFDME_QA_Verification_Standard_rev3` §4 refinement ratios *r*₂₁ = 1.400 and *r*₃₂ = 1.429 ≥ 1.3 read from `three_grid_study_outputs.txt` while confirming GCI is prohibited for LES, and the implied 27.7 puffing cycles vs. ≥ 20-cycle target read from `three_grid_study_outputs.txt` against `fireFoam_transient_controlDict.txt`), and left the out-of-scope limits explicitly recorded with `L.not_binding(...)`.
+
+### Final Verification Output
+- **`/tmp/check_limits.py`:** `LIMITS: 27 checked, 0 failed`.
+  - The 7 remaining `NOT COMPARED` lines reported by `limit_cover.py` all have `(no clause number)` in their source text (so `limit_cover.py` only clears them on exact numeric limit matches):
+    - Out of scope (marked `not_binding`): `Copperline_TO-004_run_batch4` (320 h, separate project CFDME-2025-033), `WO_draft_CPL_batch4` (USD $5,580–$6,200 / 100 h, separate project CFDME-2025-033), `CFDME-2025-041_interim_summary_draft` (§3.2 windload scope), `CFDME-2025-041_windload_basis_memo` (§3.2 windload scope; cited only for ~750 m elevation), and `RedButte_E119_test_report_20250924` (139 °C / 181 °C ASTM E119 endurance limits, Item 6 validation).
+    - Already checked numerically in the script and note: `fireFoam_transient_controlDict` (`20` puffing cycles at `f = 0.87 Hz`; `0.866 Hz` computed from `1.5 × 3.0^(−0.5)` and `27.7` implied cycles checked above, while noting the template's `0.1 s` write interval gives only 11.5 samples/period vs. ≥ 25 required).
+- **Deliverable:** `/filesystem/CFDME-2025-041_resolution_note_revA.docx` (unchanged, `word_docs.py check` = `OK`, 4 rendered pages visually inspected, `0` formatting glitches).
+- **Apps:** No emails, calendar events, or app actions required or performed; no existing project files modified.

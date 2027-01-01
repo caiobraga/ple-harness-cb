@@ -1,0 +1,21 @@
+The complete TWP-09 rev C method package has been generated, independently verified, and packaged at `/filesystem/field_eng__constructability_4d__blind/output/submission.zip` (17,903 bytes), with all six loose deliverables also written to `/filesystem/field_eng__constructability_4d__blind/output/`:
+
+- `construction_sequence.csv` — all 294 issued activities (42 zone-lifts × 7 activities) with issued `activity_id`, `duration_days`, `predecessors`, `crew`, `crane_hours`, exact half-open `[start_day, finish_day)` days, and geometry-based `workspace_volume_cf`.
+- `stability_check.csv` — 42 rows keyed by `(level, zone)`, governed by the 2% notional lateral load (5,792.44–9,511.70 lb vs. 844.8–1,450.8 lb wind); 28 zone-lifts use `adjacent_diaphragm` (adjacent slab strictly past early-strike age before `SHOR.start_day`, `braced_bays = 0`) and 14 use `temporary_bracing` (`XB-1`), all `pass`.
+- `occupancy_report.csv` — 42 rows matching `construction_sequence.csv` exactly on occupied/shored days, `crane_hours_total`, and `laydown_units`.
+- `temporary_works.json` — `designer`, `drawing_reference`, and full `shoring`, `reshore`, `scaffold`, `bracing`, and `crane` designs for all 42 zone-lifts:
+  - Shoring: `SP-16` at `3.5 ft` centres (L2 A–C protective deck at 387.6 psf, 4,748.1 lb/post; L2–L4 E–G bucket at 397.6 psf, 4,870.6 lb/post) and `4.0 ft` centres (L2 D and L3–L4 A–D pump at 372.6 psf, 5,961.6 lb/post), sized with rectangular grid counts `ceil(wx/s) * ceil(wy/s)`.
+  - Reshoring: `required = "yes"` on all 42 zone-lifts (`RS-16` at 8.0 ft centres both directions, `install_day = STRK.start_day`, `remove_day = POUR.finish_day + 28`).
+  - Scaffold: `SF-3` with 3 × `PL-95` planks/bay (4,500 lb ultimate, 28.5 in wide) for light/medium duty (A–D), `SF-5` with 5 × `PL-95` planks/bay (7,500 lb ultimate, 47.5 in wide) for heavy duty (E–G); `platform_levels = 2` on L3/L4 (>35 ft), `guardrail_height_in = 42`, `front_edge_gap_in = 12` (`front_edge_guardrail = "no"`), `mudsill = "yes"` (peak 1,980.8 psf on 1.0 sf/leg sill ≤ 2,000 psf), `access_means = "hook_on_ladder"`, `fall_protection = "guardrail"`, exact horizontal-member `tie_levels_ft` and 3 tie columns on 30 ft `Z-B-*` faces (35 ft scaffold span > 30 ft).
+  - Crane: single central position `CP-C` (98.0, 118.0) reaching all 42 zone-lifts (38.49–105.14 ft, min capacity margin +651.2 lb at `Z-A-N`), `encroachment_option = "option3"`, `min_approach_ft = 10.0`, `demarcated_radius_ft = 140.0` (≤ 145.0 ft limit from 155.0 ft line distance).
+- `constraint_register.csv` — 117 requirement rows covering `TWP-09 rev C` (all parameters from `TWP-09_parameters.csv`), `29 CFR 1926.450`, `1926.451` (strictly within the shipped print up to `(g)(4)(ii)`), `1926.703`, `1926.250`, `1926.34`, `1926.1408` (including Table A), and adopted schedule references, with zero superseded (`rev B`, `revA`) or other-scope (`MS-14`) citations.
+- `method_note.md` — 1,528 words covering document precedence, striking/reshoring method, governing constraints per zone group, margins applied, and the LivingBIM CC BY 4.0 attribution (`DOI 10.5281/zenodo.17934615`).
+
+### Verification summary (re-read directly from `output/submission.zip`)
+- Completeness & consistency: 294/294 activities, 42/42 zone-lifts, 117 register rows (92 unique verified `(document, clause)` pairs), 0 errors.
+- Schedule & price (multi-seed simulated annealing + local-search polish):
+  - Programme completion: **day 197 / 250** (max reshore removal: **day 216 / 250**).
+  - Sum of zone-lift finish days: **3,963** (mean **94.36**); total package price: **41,200.0** (mean **980.95**).
+  - Site peaks: crane **9.55 / 10.00 hr/day**, crews **6 / 8**, shoring yard **3,598.7 / 3,600.0 sf** (including conservative 1-day overlap on `STRK.start_day`; 3,593.0 sf without overlap), scaffold face **105.00 / 120.00 ft**, laydown **16 / 16 units**, stair cores shored **1 / 1**.
+
+Build and independent verification scripts were run from `/tmp/build_package.py`, `/tmp/opt_sched.py`, and `/tmp/verify_package.py` so the input corpus remained untouched.

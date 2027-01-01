@@ -1,0 +1,18 @@
+Delivered `/filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip` (109 KB) containing all eight required root-level files for the Papago Federal Center 95% CD condenser water heat rejection replacement:
+
+### Selected Plants (`SATURATED-EXIT`, `SS-304`, `DE-2`, Premium 20 hp / 6-pole TEFC / 91.7%, `BASINHEATER = NO`, `BASINCLR = 4.5 ft`)
+
+| Plant | Cells × Model | GPMTOTAL (per cell) | CWSMIN / CWSOFFSET (°F) | CWSDESIGN / Achieved (°F) | COC (Max / PSI) | Peak kW / MCC Spare | Annual Makeup / Alloc (kgal) | LCC (USD) | Net Savings (USD) | Governing Constraint |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **CUP** | 4 × `CTX-0600-S` | 1,800 (450) | 65.5 / 11.45 | 86.0 / 85.36 | 4.14 (4.1423 / 5.6004) | 514.82 / 528.00 | 9,576.1 / 10,300 | $5,645,217.03 | $245,901.80 | `electrical capacity` (0.0250; ties `structural capacity` 0.0250) |
+| **ANNEX** | 4 × `CTX-0600-S` | 1,800 (450) | 79.4 / 11.50 | 86.0 / 85.69 | 4.00 (4.0011 / 5.6002) | 570.68 / 590.00 | 12,587.7 / 12,600 | $7,638,289.25 | $262,063.42 | `water allocation` (0.0010) |
+| **LAB** | 3 × `CTX-0900-H` | 2,028 (676) | 57.4 / 8.75 | 86.5 / 85.99 | 3.88 (3.8813 / 5.6003) | 634.05 / 641.13 | 16,944.7 / 17,400 | $7,767,882.10 | $295,098.18 | `electrical capacity` (0.0111) |
+
+### Key Deliverables in `output/submission.zip`
+- `CT_SCHEDULE_CUP.dxf`, `CT_SCHEDULE_ANNEX.dxf`, `CT_SCHEDULE_LAB.dxf` — Feet, M-401 Rev C plan coordinates, exact `CELLS` closed `LWPOLYLINE` outlines on `M-CTWR-PLAN` (strictly inside equipment zones, ≥ 6 ft clearances on all faces and between cells, single S-401 Rev C framing zone per cell, ≥ 36 ft edge-to-edge from OA intakes), all 11 cell + 14 plant scheduled `TEXT` fields on `M-CTWR-SCHD` with no units in values, and `G-TBLK` with `REVISION C`.
+- `CT_CALC_CUP.xlsx`, `CT_CALC_ANNEX.xlsx`, `CT_CALC_LAB.xlsx` — Five sheets (`DesignPoint`, `OffDesign` with 180 scenario bins summing to `8,760.0` h, `WaterBalance`, `Energy`, `LifeCycleCost`) using exact numeric values computed from the EnergyPlus `Psychrometrics`, `Chiller:Electric:EIR`, and `CondenserLoopTowers.cc` (`YorkCalc` and `EvapLoss::MoistTheory`) routines, Phoenix Sky Harbor LCD 2022–2024 `FM-15`/`FM-16` POR (`80.0 °F` design WB, `81.0 °F` redundancy WB, `41.0 °F` 99.6% DB, `28.7221 inHg`), USGS WQP `2022-07-26` analysis (`Ca = 109 mg/L`, `TDS = 1,720 mg/L`, `SiO2 = 16.0 mg/L`), `PW-LTR-019` ANNEX cap (`12,600 kgal/yr`), `RFI-034` LAB MCC-R3 deduction (`−18.87 kW`), and NIST 2025 supplement `NISTIR 85-3273-40` (`d = 0.03`, `StudyPeriod = 26 yr`, `ConstructionPeriod = 1 yr`, `UPV*elec = 15.335223`, `UPV*water = 21.777005`, `UPVnf = 16.905969`).
+- `constraint_register.csv` — 112 atomic requirement rows citing adopted project documents and clauses only (zero superseded, cancelled, or non-adopted authorities).
+- `design_basis.md` — Exact `GOVERNING CONSTRAINT` and `CONFLICT 1/2/3` lines, governing document precedence (`UFC 3-410-01 2-4.2.4` over `GSA PBS-P100 5.3.1`, `UFM 3-230-13 5 February 2026` over `UFC 3-230-13 1 March 2023`, `M-401 Revision C` over `M-401 Revision B`), full margin comparison table, method summary, and engineering margins.
+
+### Verification
+Ran an independent audit script (`/tmp/audit_zip.py`) directly on `output/submission.zip` confirming exact archive contents, DXF layer/tag/key/geometry/framing/clearance/intake compliance, workbook sheet/header/numeric completeness, Energy/Water/LCC balance identities, `constraint_register.csv` cleanliness, and `design_basis.md` required line formats and margin consistency. All checks passed.
