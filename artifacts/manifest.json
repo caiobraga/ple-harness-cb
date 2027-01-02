@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-02T03:35:35Z",
+  "created": "2027-01-02T04:10:10Z",
   "harness": {
     "name": "ple-harness-cb",
     "model_api": "openai-compatible/gemini-helium",
@@ -78,7 +78,7 @@
       "taskbridge.py": "100644 34ab6c743e30d26d5b670d9057865e1c3c7160dd",
       "zip_deliverable.py": "100644 1167c0863d0cd524567133e7afbb1d57dc603dbf"
     },
-    "commit": "1132b4fdd43e42ec47f0a7bdad87999582368e09",
+    "commit": "6084afdb6b6ff8be698c50089b16c67b0b75cddd",
     "dirty": false
   },
   "tasks": {
@@ -241,20 +241,6 @@
       "deleted": [],
       "skipped": []
     },
-    "data-hall-mep-routing": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "o-data-hall-mep-routing",
-      "trial": "data-hall-mep-routing__uCwUhKv",
-      "ended": "ok",
-      "reward": 0.935943,
-      "tree": "cff25cdcf5445e634aa991a6bcf39b868b6b2df13d57b5844dd01c22fffb216a",
-      "files": {
-        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "68c78b062ba80e57ad04b818f55cf54a04761c6c"
-      },
-      "final_message": "b02e01752d4ca49e3ed39fade3f77007d8631a6d",
-      "deleted": [],
-      "skipped": []
-    },
     "division-26-specifications": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "o-division-26-specifications",
@@ -310,20 +296,6 @@
         "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "1fde342eeecc6736eba6d6097948c5cc4d81fa5c"
       },
       "final_message": "b8b91f9ad6cced451af77ad608bed572a2f18108",
-      "deleted": [],
-      "skipped": []
-    },
-    "fill-compaction-acceptance": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "o-fill-compaction-acceptance",
-      "trial": "fill-compaction-acceptance__qZoBB2w",
-      "ended": "ok",
-      "reward": 0.37037,
-      "tree": "cff25cdcf5445e634aa991a6bcf39b868b6b2df13d57b5844dd01c22fffb216a",
-      "files": {
-        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "96c514918dd319afca2d9a84f3a7068c6e2a4052"
-      },
-      "final_message": "22dee77a9b0e424d59b48828339183227baab66c",
       "deleted": [],
       "skipped": []
     },
@@ -1008,16 +980,44 @@
       "skipped": []
     },
     "roof-deck-design": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "o-roof-deck-design",
       "trial": "roof-deck-design__BFjBoDu",
       "ended": "ok",
       "reward": 0.3,
       "tree": "d3f4ffe692c38a5b9e73b7407b9ee5a0c5e376cef1447643de919a6724b91404",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "200751d8c0232b8db2feae7a1927073ed8feb15b"
       },
       "final_message": "ef9eeb85200e829036748872ffbf2a194f95e0eb",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "o-data-hall-mep-routing",
+      "trial": "data-hall-mep-routing__Q5sd8M9",
+      "ended": "ok",
+      "reward": 0.923077,
+      "tree": "d3f4ffe692c38a5b9e73b7407b9ee5a0c5e376cef1447643de919a6724b91404",
+      "files": {
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "62b58dd7c1f0ce40084d07ef27ec40ed15081bf2"
+      },
+      "final_message": "481220b2bf75e360ff8a75937aa5fccaf140e9ef",
+      "deleted": [],
+      "skipped": []
+    },
+    "fill-compaction-acceptance": {
+      "run": "o-fill-compaction-acceptance",
+      "trial": "fill-compaction-acceptance__LPscCRp",
+      "ended": "ok",
+      "reward": 0.435185,
+      "tree": "d3f4ffe692c38a5b9e73b7407b9ee5a0c5e376cef1447643de919a6724b91404",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "b09b3c22f5996ac9e2442e47deac7c91b432177e"
+      },
+      "final_message": "0266f31e1680e27fd1672a0eadb1cb44b040bb00",
       "deleted": [],
       "skipped": []
     }

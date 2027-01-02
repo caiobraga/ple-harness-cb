@@ -66,22 +66,26 @@ signal comes back.
 
 `artifacts/` holds the official kit's output for the 29 public dev tasks, run
 with Gemini Helium through OpenRouter. The judge was Claude Opus 5.5. The mean
-score is 0.540.
+score is 0.542.
 
 | Harness version | Tasks in `artifacts/` |
 | --- | --- |
 | v15-enxuto-2 | 24 |
-| v15-enxuto-3 | 3 |
-| This version (V16) | `data-hall-mep-routing-offset` (0.804), `roof-deck-design` (0.300) |
+| v15-enxuto-3 | 1 |
+| This version (V16) | `data-hall-mep-routing-offset` (0.804), `data-hall-mep-routing` (0.923), `fill-compaction-acceptance` (0.435), `roof-deck-design` (0.300) |
 
-Two tasks have more than one graded run:
+These tasks have more than one graded run:
 
 - `data-hall-mep-routing-offset`: 0, 0 and 0 with earlier versions, then 0.804
   and 0.785 with this one. The first run of this version is here. The second
   run only tested if the result repeats, as decided before it started.
-- `roof-deck-design`: 0.321 with v15-enxuto-2, then 0.300 with this version. We
-  drew this task before we saw a result of this version, as a check for a
-  loss. The new, lower result is here.
+- Three tasks drawn by lot, to look for a loss in this version. The new result
+  is always the one here: `roof-deck-design` 0.321, then 0.300;
+  `data-hall-mep-routing` 0.936, then 0.923; `fill-compaction-acceptance`
+  0.370, then 0.435.
+- Older runs with the target model that are not here: frame extension 0.387 and
+  0.794, heat rejection 0.693, cooling water 0.308 and 0.281, backfeed 0.541,
+  device takeoff 0 and 0.226, permission 0.523.
 
 The contact rule of `ptools/clash.py` was adjusted with the graders' printed
 results on eight of our own earlier 3D deliveries. We did not read the source
