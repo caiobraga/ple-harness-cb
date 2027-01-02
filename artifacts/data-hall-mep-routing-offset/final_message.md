@@ -1,18 +1,26 @@
-Updated `output/solution.py` and regenerated `output/model.ifc` (and `output/reconciliation.json`) to eliminate all 13 same-service corner/tee overlaps and all 7 wall contact items while preserving every document-fixed position.
+Delivered the coordinated IFC4 model generator, model, and reconciliation log under `output/`:
 
-### Changes in `output/solution.py`
-- **Butt-jointed same-service segments (`JOINT_GAP_MM = 1.0`)**: trimmed intersecting tray, busway, and pipe segments to end `1.0 mm` shy of the adjacent segment's face (no overlap, well within the `20 mm` network-joining threshold):
-  - `CT-1`: `CT-1-01` ends at `x = 257.5` (`1 mm` west of `CT-1-02`); `CT-1-02` and `CT-1-03` stop `1 mm` outside `CT-1-04`/`CT-1-05`, which extend to `x = 258.5` (`50,104.5 mm` total).
-  - `BW-1`: `BW-1-01`, `BW-1-04`, and `BW-1-05` span to `x = 22364.0`; `BW-1-02` and `BW-1-03` stop `1 mm` inside their faces (`74,102.0 mm` total).
-  - `CHW-1`: `CHW-1-01` ends at `x = 1114.85`, `CHW-1-02` starts at `x = 1285.15`, `CHW-1-03` spans `y = 12554.15..7635.15`, `CHW-1-04` spans `y = 7464.85..1485.15`, and `CHW-1-05`/`CHW-1-06` start at `x = 1115.85` (`77,496.7 mm` total).
-  - Combined centerline length: **`201,703.2 mm`** (`201.70 m`).
-- **Wall clearance (`wall_gap = 5.0 mm`)**: shifted the six perimeter walls outward by `5 mm` (leaving `WALL-W` at `x = -205..-5` and `WALL-S` at `y = -205..-5`, keeping `WALL-N2` at `x = 18805..27205, y = 15605..15805` and `WALL-E2` at `x = 18605..18805, y = 15600..24000`) so the document-fixed entry faces (`x = 0.0`) and perimeter CRAHs (`y = 0.0..900.0`) stay exact with a `5 mm` gap to the walls.
+- **`output/solution.py`**: Self-contained Python script (`ifcopenshell==0.8.4` + `numpy` + stdlib only; no PNG reads, no network, no external helpers; runs in ~1.2 s) writing an IFC4 model to `sys.argv[1]` (default `output/model.ifc`) and `reconciliation.json` alongside it.
+- **`output/model.ifc`** (501 KB, 343 solid elements): Millimetre project units, metre placement-matrix translations, strictly 2D profile points, `IfcProject -> IfcSite -> IfcBuilding -> IfcBuildingStorey` hierarchy, deterministic element GUIDs, and `Pset_DCM_*` property sets.
+- **`output/reconciliation.json`** (5.8 KB): Reconciliation of 18 numeric notes/constraints across all seven sheets (A-101, A-301, A-601, A-602, M-101, E-101, F-101), service length splits, clearances, support spans, and drop counts.
 
-### Verification Results
-- `python3 /tmp/ptools/clash.py output/model.ifc` (exit `0`):
-  - `CLASH: 613 solids, 0 overlaps deeper than 2 mm, 2 to look at, 0 with no shape`
-  - `0` `CONTACT` items.
-  - `NETWORK`: `CableTray_CT1` (`5` elements, **`1` group**), `Busway_BW1` (`5` elements, **`1` group**), `CHW_Pipe_DN100` (`6` elements, **`1` group**).
-  - The 2 `LOOK AT` notices are the non-convex L-shaped `Access Floor` bbox against `WALL-E2` (`x = 18605..18805, y = 15600..24000`) and `WALL-N2` (`x = 18805..27205, y = 15605..15805`), both verified strictly `>= 5 mm` outside the L-shape interior.
-- `ifcopenshell.validate(..., express_rules=True)`: **`0` issues**.
-- `100.0%` centerline row coverage on all 4 rows for all 3 services; `CHW-1` max CRAH center distance = `1615.0 mm` (≤ `2500 mm`); `min CT-1/BW-1 separation = 464.5 mm`; `BW-1` max support span = `1379.0 mm`.
+### Key engineering & drawing reconciliation highlights
+- **Room & datums (A-101, A-301, A-602)**: 27 000 × 24 000 mm L-shaped hall with 8 400 × 8 400 mm NE notch; `Access Floor` (`-35..0 mm`), `Structural Slab` (`-700..-600 mm`), `Ceiling Slab` (`+3050..+3250 mm`); 8 full-height 600 × 600 mm structural columns on the 7 200 mm grid (`7050 / 14250 / 21450`, offset 150 mm from the 600 mm tile grid).
+- **Fit-out (A-101, A-601, A-602, E-101, M-101, F-101)**: Exact bay-accumulated layout with common cross-aisle east edge `X = 12 600 mm` — 94 racks (`IfcFurniture/USERDEFINED/"Rack"`: 44 C1, 44 C2, 2 N1, 4 N2), 4 perimeter + 12 in-row CRAHs, 4 PDUs (1 800 mm east of each row end; `PDU-03` at `X = 22 400` in tile `AL14`), 4 `CAC-BC` containment roof panels + 4 end doors, and 104 sprinklers (94 ceiling at `+3024.6 mm`, relocated clear of the notch and `COL-C2`; 10 in-aisle at `+1890 mm`). All 114 rack/CRAH/PDU facing rotations verified about footprint centres.
+- **No overhead pathway zone (A-602 Detail 4)**: Deflector plane `+3024.6 mm` minus 460 mm standoff = `+2564.6 mm`, which falls below the 2 600 mm minimum clear height. All three services are routed in the 545 mm under-floor plenum `[-600, -55] mm` (respecting the 20 mm clear below the 35 mm panel per ANSI/TIA-942-B 8.6.2) in three non-overlapping Z tiers:
+  - **CT-1 Cable Tray** (`683 × 127 mm`, `Z = [-207.0, -80.0]`): 5 segments, 72.31 m centreline, 9 drops.
+  - **CHW-1 Pipe** (circular cylinder, jacket OD `168.3 mm` incl. insulation, `Z = [-401.15, -232.85]`): 8 segments, 82.07 m centreline, 16 drops (4 perimeter + 12 in-row CRAHs).
+  - **BW-1 Busway** (`128 × 147 mm`, `Z = [-574.0, -427.0]`): 4 segments, 73.68 m centreline, 7 drops, 57 pedestal supports (max span `1397.8 mm <= 1500 mm`).
+  - **Total centreline length**: `228.06 m` (100% under-floor, 0 m overhead / clear-height band).
+
+### Verification results
+- **`ifcopenshell.validate(..., express_rules=True)`**: **0 issues**.
+- **`/tmp/ptools/clash.py output/model.ifc --tol-mm 2 --join-mm 20`**: **343 solids, 0 overlaps > 2 mm, 0 contacts, 0 unreadable/missing shapes**; all 3 networks (`Busway`, `CableTray`, `ChilledWaterPipe`) form **1 connected group** each.
+- **Code & coverage checks** (measured on world-coordinate IFC geometry):
+  - Under-floor envelope `[-600, -55] mm`: all segments inside; CHW retains `>= 25.4 mm` extra vertical margin to CT, BW, and both slabs.
+  - Minimum CT-1 ↔ BW-1 separation on any axis: **`314.50 mm >= 300 mm`** (`CT-001` vs `BW-001`), zero plan crossings.
+  - Row coverage (Rows A–D × CT/BW/CHW): **100.0% 2D and 100.0% 3D** within 2 500 mm on all 12 pairs.
+  - CHW-1 reaches all 16 CRAHs within 2 500 mm (including 3D to centroid); zero CHW piping inside any PDU footprint or 1 800 mm dedicated space above.
+  - Entry proximity to `(0, 12470)`: CHW `0.0 mm`, CT `18.5 mm`, BW `296.0 mm`.
+  - Diagnostic properties recorded: `Pset_DCM_Clearance` on all 104 sprinklers and 4 PDUs, `Pset_DCM_ServiceMetrics` on each `IfcDistributionSystem`, `Pset_DCM_Pathway` (tier & elevations) on every segment, `Pset_DCM_Support` on all 57 busway supports, and `Pset_DCM_Drop` on all 32 drops.
+- **Determinism note**: Across two runs separated by 2 s, all geometry, element GUIDs, and properties are identical; only the `FILE_NAME` header timestamp and 3 `IfcRelAggregates` relationship GUIDs generated internally by `ifcopenshell.api.aggregate.assign_object` differ.

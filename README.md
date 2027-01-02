@@ -28,12 +28,14 @@ from the failures in the template's public dev trajectories.
 | Markups of a PDF | `ptools/doc_index.py` | | The index holds the comments and markups on each page: author, dates, subject, color. An empty field is written "(none)". |
 | Work guides | `ptools/guides.py`, `extras.tools_note`, `extras.guides_reminder` | `PT_GUIDES` | Seven guides: route, drawings, cost, design, review, schedule, model. Each has a method, checks, usual errors and its own tools. The start of the task text chooses up to three by the kind of work (verbs, objects, file types), and they change the tools in the first message. The choice reads no task name, project name or path, and a guide holds no value or answer. With no guide, the general method stays. The checks come back once in the first review turn. |
 | Second reader | `second.py`, `harness.py` | `PT_SECOND` | Before the work starts, a fresh session takes 12 to 25 decisive values and rules from the task and the documents, each with its source. No draft exists that it could copy, and the harness keeps the list. After the delivery the same session writes a script that only reads those values from the files. The harness compares the two and gives the author the differences once. The author opens the source and decides. In two dev runs (31/12) the agent did not apply a numbering rule that it had read twice, and its own check of a deadline repeated its own error. |
-| Plain mode | `harness.py` | `PT_PLAIN` | All work that is not a memo runs as in the template: the task text, one short instruction and the time left. The harness adds only repairs: it continues a run that broke, and asks for a file that is missing or broken, and returns an IFC model whose solids overlap to its author (two corrections at most). The guides, the second reader, the early checks and the review turns run only in the memo mode. |
+| Plain mode | `harness.py` | `PT_PLAIN` | All work that is not a memo runs as in the template: the task text, one short instruction and the time left. The harness adds only repairs: it continues a run that broke, and asks for a file that is missing or broken, and returns an IFC model with faults (solids that overlap or touch, elements with no shape) to its author (two corrections at most). The guides, the second reader, the early checks and the review turns run only in the memo mode. |
 | Image budget | `context-trim.ts` | `PT_IMAGE_MAX` | A request over 20 MB is refused. Past 15 million characters of images, the oldest ones leave the conversation. |
 | App tools | `task-tools.ts` | `PT_MCP_EXPOSURE` | With more than 40 app tools, the model gets two fixed tools: `app_tools` shows arguments, `app_call` calls. The tool list never changes, so the endpoint keeps the conversation in its cache. |
 | Memo mode | `memo.py`, `ptools/ask_check.py`, `harness.py` | `PT_MEMO`, `PT_MEMO_LEADS`, `PT_MEMO_CHECK` | For work whose result is a decision on a record. It starts when the work guides choose the review guide and no design, route or model guide. The second reader, in a second turn, lists each request of the task and the leads in the record: superseded documents, values that disagree, obligatory steps that the task does not name, wrong premises, missing evidence. Each lead has its sources. The author gets both before the work, with rules for the document. In the review the author proves each point with words of the delivered file, and a script looks for those words. Points with no proof come back once. |
 | First delivery | `harness.py`, `extras.first_note` | `PT_FIRST` | When every named file is there and at rest, the checks of names, columns, routes, tables, limits and overlaps run once and their report comes with the next command output. Before, they came only in the review. |
-| Overlaps | `ptools/clash.py`, `extras.clash_report` | `PT_CLASH` | Reads the exported IFC model, lists each pair of solids that overlap by more than 2 mm, counts the separate groups of each network, and names the items that lie on a wall or column with no gap. |
+| IFC with no library | `ptools/ifc_plain.py`, `ptools/ifc_model.py` | `PT_CLASH` | Writes and reads IFC4 when the container has no ifcopenshell, and says why a solid cannot be built. |
+| Order of steps | `ptools/sequence.py`, `memo.py` | `PT_MEMO_ORDER` | The second reader lists the steps of a sequence with what each one needs. A script finds loops and needs that no step supplies, and the author gets them as leads. |
+| Overlaps | `ptools/clash.py`, `extras.clash_report` | `PT_CLASH` | Reads the exported IFC model, lists each pair of solids that overlap by more than 2 mm, counts the separate groups of each network, and names the items that lie beside an element of another kind with no gap and the elements with no shape. The author gets these faults back. |
 | Early draft | `harness.py` | `PT_EARLY_CALLS` | After 70 tool calls with no file, the run stops and continues with a request for a first complete version. |
 | Context trim | `context-trim.ts` | `PT_TRIM_KEEP`, `PT_TRIM_TOKENS` | Past 200,000 tokens (at most half of the context window), the output of older tool calls is cut to its first lines in one large step. Small frequent cuts break the prompt cache and cost more than they save. |
 | Independent audit | `extras.audit_plan`, `harness.py` | `PT_EXAMINERS` | With the switch unset, select one fresh context for complete named outputs when enough time remains. Numerical tables get an independent calculation, models and archives get coverage checks, and other multi-file outputs get consistency checks. An explicit 0 disables this step. `submission.yaml` sets 0: in a dev run it cost 20% of the task and gave no finding. |
@@ -64,11 +66,27 @@ signal comes back.
 
 `artifacts/` holds the official kit's output for the 29 public dev tasks, run
 with Gemini Helium through OpenRouter. The judge was Claude Opus 5.5. The mean
-score is 0.513, with one graded run per task, except
-`data-hall-mep-routing-offset`, which ran three times and scored 0 each time
-(the third run is here). 25 tasks used the version before the last two
-corrections, three used the next one and one used this version. Fake-model
-checks and runs with other models are not in `artifacts/`.
+score is 0.540.
+
+| Harness version | Tasks in `artifacts/` |
+| --- | --- |
+| v15-enxuto-2 | 24 |
+| v15-enxuto-3 | 3 |
+| This version (V16) | `data-hall-mep-routing-offset` (0.804), `roof-deck-design` (0.300) |
+
+Two tasks have more than one graded run:
+
+- `data-hall-mep-routing-offset`: 0, 0 and 0 with earlier versions, then 0.804
+  and 0.785 with this one. The first run of this version is here. The second
+  run only tested if the result repeats, as decided before it started.
+- `roof-deck-design`: 0.321 with v15-enxuto-2, then 0.300 with this version. We
+  drew this task before we saw a result of this version, as a check for a
+  loss. The new, lower result is here.
+
+The contact rule of `ptools/clash.py` was adjusted with the graders' printed
+results on eight of our own earlier 3D deliveries. We did not read the source
+of a grader. Fake-model checks and runs with other models are not in
+`artifacts/`.
 
 ## Local checks without a paid model
 

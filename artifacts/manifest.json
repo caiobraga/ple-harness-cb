@@ -1,26 +1,28 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T14:45:18Z",
+  "created": "2027-01-02T03:35:35Z",
   "harness": {
     "name": "ple-harness-cb",
     "model_api": "openai-compatible/gemini-helium",
-    "tree": "19a15f1b5fecba342f70db28cbfa484532526858d654b57df8ae89a684612732",
+    "tree": "d3f4ffe692c38a5b9e73b7407b9ee5a0c5e376cef1447643de919a6724b91404",
     "files": {
       ".gitignore": "100644 e7ff43eaf8bb18d1bde7631d8218a66e8e7221fc",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
-      "README.md": "100644 c1e8130394f670fbf58731518bbc39c3ff1256f9",
+      "README.md": "100644 4f134d4ed230ed423a59eab6c1218209e8009b40",
       "context-trim.ts": "100644 3aaf10049bc44fad81a7e8ad2b12e070d9918f94",
-      "devtools/fake_model.py": "100644 754cfe939aff18eccf9e456b82ceaad65db024eb",
+      "devtools/fake_model.py": "100644 2f1cde6702f81fbc4bceedf3b8a07b0b9a33f7a3",
       "devtools/live_traps.py": "100644 b977156238051824dcdc45b68e67b36b21a57750",
-      "devtools/local_run.py": "100644 0037f071a3373526ba58cd35a143532e4e6e84b0",
+      "devtools/local_run.py": "100644 77f7c39d44bcdd9f602c2ac7054811a2d6cf332d",
       "devtools/test_catalog.py": "100644 6074b2a132640e45059d4e228222e3a02793ef07",
       "devtools/test_engineering.py": "100644 5fdaf2b8f165e77c34e1c0fdb3a1843490c3b3de",
       "devtools/test_gate.py": "100644 176d202e5aa5c7df5b7f254f22005aa1c7520b54",
       "devtools/test_general.py": "100644 1e11fd78a49756ff83c0c63312bdc3504e7f9b06",
       "devtools/test_guards.py": "100644 58a550bbc4b06cfbea27a4fe503794492c8ac0d5",
       "devtools/test_guides.py": "100644 965e368315dc0fc12cd04268fdf4760033466b8f",
-      "devtools/test_memo.py": "100644 58c58d27a411bb8130288fc0820c20d40f02a7f0",
+      "devtools/test_hydraulics.py": "100644 d12b930f8d8030e67774cf8287910945163d2e9e",
+      "devtools/test_ifc_plain.py": "100644 cc6587a88000a0e2d4b2f23bd82b7910337e1ad2",
+      "devtools/test_memo.py": "100644 c3aa9372293291cb5de92d9fe46319e9e7c1a145",
       "devtools/test_place.py": "100644 47a7f2ff77686f96246eaac3aed92dbea2e7b5b4",
       "devtools/test_review.py": "100644 a58eaf572a475829299e6ccadaba0d0f7e4ef872",
       "devtools/test_second.py": "100644 53b4748d8fcc5a65108bb7c5b6f8dce685746c35",
@@ -33,19 +35,19 @@
       "devtools/traps/docmaker.py": "100644 19eb4478c90555a3c9bfac1ed21912fa1e1d99c4",
       "devtools/traps/run_traps.py": "100644 ee6e1fb8cce69ca8b586983cd49cde36ca7fa734",
       "devtools/verify_exported_zip.py": "100644 85b6f8a7c6c07b9f5d094a2594b8822f750c8a9e",
-      "extras.py": "100644 4d61859658f9d036eccab6f9cc6fd6b7455251bc",
+      "extras.py": "100644 1346ed9382edeff98fd9a149fd3dc6aefced31b7",
       "guards.py": "100644 a5c0945e8a7fa9be483af964bcddf66ffc7fafc5",
-      "harness.py": "100644 4c0033259c3c1a05b62ec9e4a49a259368e001bd",
-      "memo.py": "100644 5b454feca4f0563ba57529dc393071e08beb63a7",
+      "harness.py": "100644 19088b50e1241201c9297c0b90f2893e672bac33",
+      "memo.py": "100644 549279de45d36f6d743f87c7eeb7cec2051a4358",
       "package-lock.json": "100644 5dba6d2880e4966fca650af70db1c7345d14d20b",
       "package.json": "100644 701346d5e2e0f3fe4eee265d535319c0b8f634c5",
-      "ptools/README.md": "100644 7839b4fa1606a00b3021be9c7971247374c842f2",
+      "ptools/README.md": "100644 7b0918f8901a78ee4a200d863d7f5ec48a6d62ba",
       "ptools/ask_check.py": "100644 93936f3d09c42da5c2c2033d499dac73a121321c",
-      "ptools/catalog.py": "100644 7ab360fc9ec297a88ff166bf00e2a1aa5aac4cb3",
+      "ptools/catalog.py": "100644 94483af0b3047efd60c1a509a0873c3883f1d2cb",
       "ptools/check_columns.py": "100644 8097de8442a92e881ada02ae3723184cfdd55ca7",
       "ptools/check_names.py": "100644 1d559cbb1f37c02755a1599d43e8dbc1884789f9",
       "ptools/check_register.py": "100644 fd460c4ec18ec51d73772d930011155b6f38ffa7",
-      "ptools/clash.py": "100644 facca564540d1b3ef646730f48d5e668055c502d",
+      "ptools/clash.py": "100644 002d66d03f1956badfdb789220b3f7c90401ae90",
       "ptools/cross_tables.py": "100644 d9bb05f889c9d74f170688efbcd99a0b8a88dbc8",
       "ptools/doc_index.py": "100644 a4f00d19fb614538d3824c0f9579ed88b758b629",
       "ptools/drawing_set.py": "100644 4224679f4e7e0787dd703670184a762ba8427dcb",
@@ -53,7 +55,9 @@
       "ptools/engineering.py": "100644 0085e5c9ae18cc01bed94aee64ba5ec7e606555d",
       "ptools/formulas.py": "100644 af2e2f58f5ffa3c312d22441b37d017360f57269",
       "ptools/guides.py": "100644 07b718ad2e021a9899adee51ab7b6ec46f96da1d",
-      "ptools/ifc_model.py": "100644 50b829103448bf3dd35e2366128431441c469801",
+      "ptools/hydraulics.py": "100644 89a30540a737dc385219a8788569a2e6aebf7868",
+      "ptools/ifc_model.py": "100644 131292c5ba8467b666fd83c9a2f9aa496c1468d6",
+      "ptools/ifc_plain.py": "100644 5741f6955f474fdba3a05884d3624d0ba9833a15",
       "ptools/limit_cover.py": "100644 5fd3d1fd7c653386c8510ada5100874e1ad23eac",
       "ptools/limits.py": "100644 8263a2864f1bdec9145f8b54e61699b5fcb3c7b0",
       "ptools/make_docx.py": "100644 ed1066a29736288340b855ebfb29408d4d11d2ec",
@@ -61,6 +65,7 @@
       "ptools/render_outputs.py": "100644 69a484218d0084101c5be0cf800e0c1787bf06b4",
       "ptools/review.py": "100644 66412a396b784efdecf8f22c59cb3c93f5090d72",
       "ptools/rules.py": "100644 4675ce4c23e443cb450cf69ffa3a2a645b794bf2",
+      "ptools/sequence.py": "100644 714e62df12fd61f3460996af2bec820a6ddd8708",
       "ptools/sheets.py": "100644 27e525f37a64ad165dd4f87f03653f0584214c08",
       "ptools/site_check.py": "100644 4317ed7f999c58f62c3e7ee82e8bd22b40449453",
       "ptools/snapshot.py": "100644 51b38870f3b0b0f5ad1690a0e51c69689df2b94c",
@@ -73,7 +78,7 @@
       "taskbridge.py": "100644 34ab6c743e30d26d5b670d9057865e1c3c7160dd",
       "zip_deliverable.py": "100644 1167c0863d0cd524567133e7afbb1d57dc603dbf"
     },
-    "commit": "c418e47c8e0237ff186341ac690f05e0c08dee22",
+    "commit": "1132b4fdd43e42ec47f0a7bdad87999582368e09",
     "dirty": false
   },
   "tasks": {
@@ -698,20 +703,6 @@
       "deleted": [],
       "skipped": []
     },
-    "roof-deck-design": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "o-roof-deck-design",
-      "trial": "roof-deck-design__sqGkEYo",
-      "ended": "ok",
-      "reward": 0.321429,
-      "tree": "1def2e423e46aa16f78ad23ada597ad2011c6cd2f29a4db1640dd5ef4148e4ac",
-      "files": {
-        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "bb963025f160ede6fdd2c2bc421aca4b0b0fad08"
-      },
-      "final_message": "98b00cbaec73c2ca85027ac44f21766cb93f2555",
-      "deleted": [],
-      "skipped": []
-    },
     "seismic-diaphragm-shear": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "o-seismic-diaphragm-shear",
@@ -1003,16 +994,30 @@
       "skipped": []
     },
     "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "o-data-hall-mep-routing-offset",
-      "trial": "data-hall-mep-routing-offset__LKzRYgV",
+      "trial": "data-hall-mep-routing-offset__q4EdkPM",
       "ended": "ok",
-      "reward": 0.0,
-      "tree": "19a15f1b5fecba342f70db28cbfa484532526858d654b57df8ae89a684612732",
+      "reward": 0.803986,
+      "tree": "d3f4ffe692c38a5b9e73b7407b9ee5a0c5e376cef1447643de919a6724b91404",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "641577796bfc0445e160b5b60891b1029ece7446"
+      },
+      "final_message": "369a6157f1503d1d92b01e68c505eb52fd8b166c",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "run": "o-roof-deck-design",
+      "trial": "roof-deck-design__BFjBoDu",
+      "ended": "ok",
+      "reward": 0.3,
+      "tree": "d3f4ffe692c38a5b9e73b7407b9ee5a0c5e376cef1447643de919a6724b91404",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "6ab37eeab3aa7c770d5848eb4f9273d86972e3e5"
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "200751d8c0232b8db2feae7a1927073ed8feb15b"
       },
-      "final_message": "52fad8e82b27b363947d5f1fbc8cfcaac596942a",
+      "final_message": "ef9eeb85200e829036748872ffbf2a194f95e0eb",
       "deleted": [],
       "skipped": []
     }
