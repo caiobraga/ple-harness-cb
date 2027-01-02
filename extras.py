@@ -1364,13 +1364,19 @@ async def clash_report(session: Any, dirs: list[str]) -> str:
       "\"$f\"; echo \"EXIT $?\"", timeout_sec=280)
   text = (r.get("output") or "").strip()
   return re.sub(r"\s*EXIT 1$", "", text)[:5000] if (
-      text.endswith("EXIT 1") and ("OVERLAP:" in text or "CONTACT:" in text)) else ""
+      text.endswith("EXIT 1") and any(
+          k in text for k in ("OVERLAP:", "CONTACT:", "NO SHAPE:", "cannot be read:"))) else ""
 
 
 def clash_note(clash: str) -> str:
-  """The message about solids that overlap, or lie on a wall, in the IFC model."""
-  parts = ["The harness read your IFC model back and found solids that overlap "
-           "or touch:\n" + clash]
+  """The message about solids of the IFC model that overlap, touch or do not exist."""
+  parts = ["The harness read your IFC model back and found solids that overlap, "
+           "touch or cannot be built:\n" + clash]
+  if "NO SHAPE:" in clash or "cannot be read:" in clash:
+    parts.append(
+        "An element with no shape is absent for the reader of the model. Correct it in the "
+        f"script that writes the file. {REMOTE}/ifc_model.py writes valid solids (box, run, "
+        "prism), also when ifcopenshell is not installed.")
   if "OVERLAP:" in clash:
     parts.append(
         "Remove each overlap in the script that writes the model, also between "
@@ -1379,7 +1385,9 @@ def clash_note(clash: str) -> str:
     parts.append(
         "For each item under CONTACT, leave a gap of a few millimetres: some "
         "clash tools count faces at the same place as a clash. Move the face "
-        "that the documents do not fix, and keep each position that they give.")
+        "that the documents do not fix, and keep each position that they give. Parts that "
+        "must connect keep a gap above the clash tolerance and below the distance at which "
+        "the task counts them as connected.")
   parts.append(f"Write the model again and run `python3 {REMOTE}/clash.py "
                "MODEL.ifc` until it reports neither, and check that each network "
                "is still in one piece.")

@@ -53,6 +53,23 @@ class Brief(unittest.TestCase):
     self.assertEqual([(r["id"], r["topic"]) for r in leads],
                      [("L1", "span"), ("L2", "no test report")])
 
+  def test_order_of_the_steps(self):
+    rows = [{"id": "S1", "step": "close the breaker", "needs": ["the signed form"], "source": "P, 4.1"},
+            {"id": "S2", "step": "test the relay", "needs": ["S1"], "source": "P, 4.2"},
+            {"id": "S3", "step": "sign the form", "needs": ["S2"], "gives": ["The signed form"]},
+            {"id": "S4", "step": "deliver", "needs": ["a truck"]}]
+    leads = memo.order_leads(json.dumps({"steps": rows}), 5)
+    self.assertEqual([(r["id"], r["kind"]) for r in leads], [("L5", "order"), ("L6", "order")])
+    self.assertIn("LOOP", leads[0]["topic"])
+    self.assertEqual(len(leads[0]["sources"]), 3)
+    self.assertIn("a truck", leads[1]["topic"])
+    self.assertIn("P, 4.1", memo.note([], leads))
+    for text in ("", "[]", "{}", '{"steps": 3}', '{"steps": [3, {"id": "a"}]}',
+                 json.dumps({"steps": rows[2:3] + [{"id": "S2", "step": "test"}]})):
+      self.assertEqual(memo.order_leads(text), [], text)
+    self.assertIn('"steps"', memo.brief_prompt())
+    self.assertNotIn("steps:", memo.brief_prompt(False))
+
   def test_bad_files_give_nothing(self):
     for text in ("", "no", "[]", "{}", '{"asks": 3, "leads": {"a": 1}}',
                  '{"leads": [{"kind": "disagree", "topic": "t", "sources": 5}]}'):

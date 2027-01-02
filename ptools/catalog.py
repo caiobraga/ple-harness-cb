@@ -124,7 +124,7 @@ TOOLS = [
          "m.run('IfcPipeSegment', 'CHWS', [[(0, 3, 3), (6, 3, 3), (6, 9, 3)]], 0.2, "
          "system='CHWS')\nprint(m.save('/tmp/ex.ifc'))",
          "If the task gives a model to complete, open that one with ifcopenshell and add to "
-         "it.", needs="ifcopenshell", files="ifc"),
+         "it. m.prism() makes a footprint with many sides.", files="ifc"),
     tool("site_check.py", "check",
          "Lay a route or a point on a DXF plan: what it passes through, for how long, the angle "
          "at each edge, and the clear distances.",
@@ -156,9 +156,10 @@ TOOLS = [
          "It does not say which sentence applies.",
          words=r"\b(?:discrepanc\w+|conflict\w*|precedence|supersed\w+|governs?)\b"),
     tool("clash.py", "draw",
-         "List solids that overlap in an IFC model, and networks that are in pieces.",
+         "List solids that overlap, touch or cannot be built in an IFC model, and networks "
+         "that are in pieces.",
          "After each export of an .ifc file.",
-         "python3 /tmp/ptools/clash.py output/model.ifc", needs="ifcopenshell numpy",
+         "python3 /tmp/ptools/clash.py output/model.ifc", needs="numpy",
          files="ifc"),
     tool("engineering.network3d", "draw",
          "Short axis-aligned route in 3D that joins several points around obstacles.",
@@ -271,8 +272,21 @@ TOOLS = [
          "Normal and critical depth, velocity and Froude number (Manning).",
          "Channels, spillway chutes, ditches and swales.",
          "from formulas import open_channel\nprint(open_channel(20, 0.013, 0.001, 5, side=2))",
-         "A spillway crest needs its weir equation from the documents.",
+         "For a crest use hydraulics.weir, with the coefficient of the documents.",
          words=r"\b(?:spillway|open channel|manning|culvert|swale|ditch|freeboard)\b"),
+    tool("hydraulics.route_pond", "water",
+         "Level-pool routing of a flood through a pond or a dam, with any outlets.",
+         "Peak stage and outflow, freeboard, emergency spillway size. The module also has "
+         "weir, weir_head, orifice, riser, storage, scs_hydrograph, culvert_outlet_control.",
+         "import hydraulics as h\n"
+         "volume = h.storage([(100, 20000), (104, 30000), (108, 42000)])\n"
+         "out = lambda z: h.orifice(z - 101, 3.1) + h.weir(z - 105, 20, 2.8)\n"
+         "r = h.route_pond([0, 40, 90, 60, 30, 10, 0, 0, 0], 600, volume, out, 100, substeps=4)\n"
+         "print(r['peak_stage'], r['peak_out'], h.freeboard(108, r['peak_stage'], 1.0))",
+         "Take the weir coefficient, the start level and the blocked outlets from the criteria. "
+         "Check volume_error and peak_at_end.",
+         words=r"\b(?:spillway|detention|retention|pond|reservoir|freeboard|runoff|"
+         r"hydrograph|storm ?water|weir|dam|basin)\b"),
     tool("formulas.convert", "general", "Convert units: length, force, pressure, flow, "
          "power, energy, temperature.", "Documents in US units and a result in SI, or the "
          "reverse.", "from formulas import convert\nprint(convert(100, 'psf', 'kPa'), "

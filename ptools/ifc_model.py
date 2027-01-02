@@ -1,11 +1,13 @@
 """IFC models: boxes, walls, pipes and trays with real solids, and runs that meet
-at the faces (no overlap at a corner or a branch). It needs ifcopenshell.
+at the faces (no overlap at a corner or a branch). Without ifcopenshell it writes
+the same file with ifc_plain.py.
 
     from ifc_model import Model, segments
     m = Model("Hall 1", unit="m")
     m.box("IfcFurniture", "RACK-01", (0, 0, 0), (0.6, 1.2, 2.2), {"Load_kW": 12})
     m.run("IfcPipeSegment", "CHWS", paths, 0.2, system="CHWS")      # square
     m.run("IfcPipeSegment", "CHWR", paths, 0.2, round_=True)        # round
+    m.prism("IfcBuildingElementProxy", "BLDG-1", [(0, 0), (9, 0), (9, 4), (0, 4)], 0, 6)
     print(m.save("hall.ifc"))
 
 `paths` is the result of engineering.network3d: lists of corner points.
@@ -61,9 +63,13 @@ def segments(paths, width, height=None):
 class Model:
 
   def __init__(self, name, unit="m", storey="Level 1", elevation=0.0):
-    import ifcopenshell
-    import ifcopenshell.guid
-    self.guid, self.f = ifcopenshell.guid.new, ifcopenshell.file(schema="IFC4")
+    try:
+      import ifcopenshell
+      import ifcopenshell.guid
+      self.guid, self.f = ifcopenshell.guid.new, ifcopenshell.file(schema="IFC4")
+    except ImportError:
+      import ifc_plain
+      self.guid, self.f = ifc_plain.guid, ifc_plain.File()
     f, new = self.f, self.f.create_entity
     prefix = {"m": None, "mm": "MILLI"}[unit]
     self.origin = new("IfcAxis2Placement3D", new("IfcCartesianPoint", (0., 0., 0.)))
@@ -109,9 +115,26 @@ class Model:
 
   def box(self, ifc_class, name, low, high, props=None, axis=2, round_=False, system=None):
     """An element that fills the box from `low` to `high`, with its properties."""
+    return self._element(ifc_class, name, self._solid(low, high, axis, round_), props, system)
+
+  def prism(self, ifc_class, name, points, bottom, height, props=None, system=None):
+    """An element with a straight-sided plan outline (any simple polygon, in order,
+    the first point not repeated), from z = bottom up by height."""
+    from ifc_plain import signed, simple
+    new, pts = self.f.create_entity, [(float(x), float(y)) for x, y in points]
+    if not height > 0 or not simple(pts) or abs(signed(pts)) < 1e-12:
+      raise ValueError(f"{name}: the outline crosses itself, has no area, or has no height")
+    flat = [new("IfcCartesianPoint", p) for p in pts]
+    outline = new("IfcArbitraryClosedProfileDef", "AREA", None,
+                  new("IfcPolyline", [*flat, flat[0]]))
+    at = new("IfcAxis2Placement3D", new("IfcCartesianPoint", (0., 0., float(bottom))))
+    solid = new("IfcExtrudedAreaSolid", outline, at, new("IfcDirection", (0., 0., 1.)),
+                float(height))
+    return self._element(ifc_class, name, solid, props, system)
+
+  def _element(self, ifc_class, name, solid, props, system):
     f, new = self.f, self.f.create_entity
-    shape = new("IfcShapeRepresentation", self.body, "Body", "SweptSolid",
-                [self._solid(low, high, axis, round_)])
+    shape = new("IfcShapeRepresentation", self.body, "Body", "SweptSolid", [solid])
     e = new(ifc_class, self.guid(), None, name,
             ObjectPlacement=new("IfcLocalPlacement", self.place, self.origin),
             Representation=new("IfcProductDefinitionShape", None, None, [shape]))

@@ -349,6 +349,18 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
 
 
 PLAIN_NOTE = NOTE.partition("\n\nWork rules:")[0]
+# PT_TOOLS_NOTE: the plain agent hears that the calculation modules exist. It is
+# one paragraph, with no method and no duty: more text lowered the plain scores.
+TOOLS_NOTE = (
+    "\n\n/tmp/ptools has tested Python modules that you can import when one fits"
+    " (each function states its equation and units): hydraulics.py (weirs,"
+    " orifices, pond routing, runoff, hydrographs, culverts), formulas.py"
+    " (units, beams, sections, pipes, channels, voltage drop, faults, soils,"
+    " present value, schedules), engineering.py (3D routes round obstacles,"
+    " layouts, catalogue search), ifc_model.py (valid IFC solids, also without"
+    " ifcopenshell) and clash.py (overlaps in an IFC file). The project's"
+    " documents govern over their coefficients."
+)
 TIME_NOTE = (
     " You have about {minutes} minutes in all; leave time to finish the"
     " deliverables."
@@ -726,6 +738,7 @@ async def solve(session: taskbridge.Session) -> str:
           THINKING,
           "--append-system-prompt",
           (PLAIN_NOTE if plain else NOTE).format(workdir=session.workdir)
+          + (TOOLS_NOTE if plain and tools_ok and extras.on("PT_TOOLS_NOTE") else "")
           + (TIME_NOTE.format(minutes=int(session.time_left() // 60))
              if plain and session.time_left() is not None else ""),
       ]
@@ -810,12 +823,17 @@ async def solve(session: taskbridge.Session) -> str:
             await second_turn(second.WRITE_NOW, True, 6, 240)
             found = await second.take(session)
           if memo_on and extras.on("PT_MEMO_LEADS") and time_for(memo.MIN_SEC):
-            await second_turn(memo.brief_prompt(), True, memo.CALLS, budget(0.08, 600))
+            order = extras.on("PT_MEMO_ORDER")
+            await second_turn(memo.brief_prompt(order), True, memo.CALLS, budget(0.08, 600))
             asks, leads = memo.load(await second.read(session, memo.BRIEF))
             if not asks and time_for(memo.MIN_SEC / 2):
               await second_turn(memo.WRITE_NOW, True, 6, 240)
               asks, leads = memo.load(await second.read(session, memo.BRIEF))
-            await session.log(f"memo: {len(asks)} asks, {len(leads)} leads")
+            waits = memo.order_leads(await second.read(session, memo.BRIEF),
+                                     len(leads) + 1) if order else []
+            leads = [*leads, *waits]
+            await session.log(f"memo: {len(asks)} asks, {len(leads)} leads, "
+                              f"{len(waits)} of them on the order of the steps")
         finally:
           await second.clear(session)
         strays = await extras.new_files(session, [session.workdir, root])
@@ -1130,7 +1148,7 @@ async def solve(session: taskbridge.Session) -> str:
             clash = await safe(session, extras.clash_report(
                 session, [session.workdir, root]), "")
             if clash:
-              await session.log("plain: overlaps in the IFC model: " + next(
+              await session.log("plain: faults in the IFC model: " + next(
                   (l for l in clash.splitlines() if l.startswith("CLASH:")), "found"))
           if turn == 2 or broken or not (failed or nothing or clash) or not run.good \
               or done.stopped or not time_for(RESUME_MIN_SEC):

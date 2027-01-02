@@ -4,9 +4,12 @@
 
 Reads the exported file, so it sees what a coordination check sees: every pair
 of elements, also two segments of the same service at their joint. It needs
-ifcopenshell and numpy. Exit code: 0 no overlap, 1 overlaps, 2 not checked.
-It also lists equipment, furniture and runs whose face lies exactly on the face
-of a wall or column: clash tools differ on a gap of zero, and some count it.
+numpy; without ifcopenshell it reads extruded solids with ifc_plain.py. Exit code:
+0 no overlap, 1 overlaps or elements with no usable shape, 2 not checked.
+It also lists side-by-side contact with a gap of zero: equipment, furniture or a
+run on a wall or column, and two services of different kinds. Clash tools differ
+on such faces, and some count them. What rests on, or hangs from, another element
+and racks or units in one row are not listed.
 """
 import argparse
 import collections
@@ -21,14 +24,20 @@ CONTACT = 1e-5  # m: two faces nearer than this lie on each other
 
 
 def contact(np, p, q, tol):
-  """A wall or column and an item of the fit-out with no gap between them."""
-  fixed = [x.owner.is_a("IfcWall") or x.owner.is_a("IfcColumn") for x in (p, q)]
-  loose = [x.owner.is_a("IfcDistributionElement") or x.owner.is_a("IfcFurnishingElement")
-           for x in (p, q)]
-  if not (fixed[0] and loose[1] or fixed[1] and loose[0]):
+  """Side by side with no gap: the fit-out on a wall or column, or two services."""
+  a, b = p.owner, q.owner
+  fixed = [x.is_a("IfcWall") or x.is_a("IfcColumn") for x in (a, b)]
+  flow = [x.is_a("IfcDistributionElement") for x in (a, b)]
+  if any(flow):  # a tap or a drop is often modelled as a proxy
+    flow = [f or x.is_a("IfcBuildingElementProxy") for f, x in zip(flow, (a, b))]
+  loose = [f or x.is_a("IfcFurnishingElement") for f, x in zip(flow, (a, b))]
+  if not (fixed[0] and loose[1] or fixed[1] and loose[0]
+          or all(flow) and label(a) != label(b)):
     return False
-  side = np.sort(np.minimum(p.hi, q.hi) - np.maximum(p.lo, q.lo))
-  return abs(float(side[0])) < CONTACT and float(side[1]) > tol
+  side = np.minimum(p.hi, q.hi) - np.maximum(p.lo, q.lo)
+  thin = int(np.argmin(side))
+  return (abs(float(side[thin])) < CONTACT and float(np.sort(side)[1]) > tol
+          and (thin < 2 or any(fixed)))
 
 
 def unique_axes(np, vectors, limit=64):
@@ -113,9 +122,30 @@ def label(e):
   return e.is_a() + (f"/{kind}" if kind else "")
 
 
+def load_plain(path):
+  """The same as load() for a container with no ifcopenshell."""
+  import numpy as np
+  import ifc_plain
+  model = ifc_plain.Reader(path)
+  good, bad, unread = model.shapes()
+  pieces = []
+  for e, verts, faces in good:
+    if e.is_a() in ("IFCBUILDING", "IFCBUILDINGSTOREY"):
+      continue
+    pieces += parts(np, e, np.array(verts, float), np.array(faces, int))
+  if unread:
+    print(f"NOT READ: {len(unread)} elements with a shape of another type "
+          f"({', '.join(sorted({k for _, k in unread})[:4])})")
+  return np, model, pieces, [f"{label(e)} {e.Name or e.GlobalId}: {why}" for e, why in bad], \
+      model.hosts()
+
+
 def load(path):
-  import ifcopenshell
-  import ifcopenshell.geom
+  try:
+    import ifcopenshell
+    import ifcopenshell.geom
+  except ImportError:
+    return load_plain(path)
   import numpy as np
   model = ifcopenshell.open(path)
   settings = ifcopenshell.geom.settings()
@@ -131,16 +161,29 @@ def load(path):
                            rel.RelatedBuildingElement.id())))
   pieces, bad, skip = [], [], known(model)
   for e in model.by_type("IfcProduct"):
-    if any(e.is_a(k) for k in skip) or not e.Representation:
+    space = e.is_a("IfcBuilding") or e.is_a("IfcBuildingStorey")
+    if not e.Representation or any(e.is_a(k) for k in skip) and not space:
       continue
     try:
       shape = ifcopenshell.geom.create_shape(settings, e)
+      if space:
+        continue
       verts = np.array(shape.geometry.verts, float).reshape(-1, 3)
       faces = np.array(shape.geometry.faces, int).reshape(-1, 3)
       if len(faces):
         pieces += parts(np, e, verts, faces)
+      else:
+        bad.append(f"{label(e)} {e.Name or e.GlobalId}: the solid has no faces")
     except Exception as exc:  # one element with no usable shape
-      bad.append(f"{label(e)} {e.GlobalId}: {type(exc).__name__}")
+      bad.append(f"{label(e)} {e.Name or e.GlobalId}: {type(exc).__name__}")
+  if bad:  # ifcopenshell does not say why; the plain reader often knows
+    try:
+      import ifc_plain
+      why = {e.Name or e.GlobalId: w for e, w in ifc_plain.Reader(path).shapes()[1]}
+      bad = [next((f"{line.rsplit(': ', 1)[0]}: {w}" for n, w in why.items()
+                   if n and f" {n}: " in line), line) for line in bad]
+    except Exception:  # the list of elements is enough
+      pass
   return np, model, pieces, bad, hosts
 
 
@@ -180,6 +223,11 @@ def main():
   a = ap.parse_args()
   try:
     np, _, pieces, bad, hosts = load(a.model)
+  except ImportError as exc:  # no numpy: the solids can still be looked at
+    import ifc_plain
+    print(f"CLASH: not checked, {exc}")
+    sys.argv = [sys.argv[0], a.model]
+    return ifc_plain.main() or 2
   except Exception as exc:
     print(f"CLASH: not checked, {type(exc).__name__}: {exc}")
     return 2
@@ -215,7 +263,7 @@ def main():
             f"({y.GlobalId}): {d * 1000:.1f} mm near "
             f"({at[0]:.3f}, {at[1]:.3f}, {at[2]:.3f}) m")
   if touch:
-    print(f"CONTACT: {len(touch)} items lie on a wall or column with a gap of 0 mm")
+    print(f"CONTACT: {len(touch)} items lie beside an element of another kind with a gap of 0 mm")
     for x, y in list(touch.values())[:a.show]:
       print(f"- {x.Name or x.GlobalId} x {y.Name or y.GlobalId}")
   # Networks: the flow parts of one kind that touch
@@ -244,7 +292,7 @@ def main():
           f"{'' if n == 1 else 's'} (parts nearer than {a.join_mm:g} mm are joined)")
   for line in bad[:5]:
     print("NO SHAPE:", line)
-  return 1 if found or touch else 0
+  return 1 if found or touch or bad else 0
 
 
 if __name__ == "__main__":

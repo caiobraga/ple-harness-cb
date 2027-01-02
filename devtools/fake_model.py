@@ -178,7 +178,10 @@ def decide(body: dict) -> dict:
               "asks": [{"id": "x", "kind": "content", "ask": "state the load"}],
               "leads": [{"kind": "disagree", "topic": "two loads", "sources": [
                   {"doc": "spec.txt", "place": "4.2", "says": "10 kN"},
-                  {"doc": "task.md", "place": "1", "says": "12 kN"}]}]})}}
+                  {"doc": "task.md", "place": "1", "says": "12 kN"}]}],
+              "steps": [{"id": "S1", "step": "load the floor", "needs": ["test report"]},
+                        {"id": "S2", "step": "test the floor", "needs": ["S1"],
+                         "gives": ["test report"]}]})}}
         return {"text": "written"}
       if last_is_user:
         return {"tool": write, "args": {"path": path + "facts.json", "content": json.dumps([
@@ -189,7 +192,8 @@ def decide(body: dict) -> dict:
                else "words that the file does not have")
       return {"tool": write, "args": {"path": "/tmp/ask_check.json", "content": json.dumps({
           "A1": {"state": "done", "quote": quote},
-          "L1": {"state": "no_effect", "why": "task.md is a note, spec.txt 4.2 governs"}})}}
+          "L1": {"state": "no_effect", "why": "task.md is a note, spec.txt 4.2 governs"},
+          "L2": {"state": "no_effect", "why": "the test uses its own load, spec.txt 4.2"}})}}
     if "The harness ran its checks" in "\n".join(users):
       return {"text": "done"}
     if "as a Word document named" in task and "bash" not in called:  # filed in a folder of its choice

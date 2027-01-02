@@ -51,6 +51,7 @@ SCENARIOS = {
     "first": "first",
     "plain": "ok", "plain_resume": "fail_at:2", "plain_nofile": "nowrite",
     "plain_clash": "clash", "plain_clash_break": "clash_break", "plain_contact": "clash",
+    "plain_shape": "clash",
     "images": "images", "apps": "ok",
     "memo": "memo", "memo_name": "memo",
 }
@@ -200,6 +201,16 @@ def main() -> int:
   if name == "plain_contact":
     for label, gap in (("bad", 0.0), ("good", 0.005)):
       _two_boxes(proj / "docs" / f"{label}.ifc", gap, "IfcUnitaryEquipment")
+  if name == "plain_shape":  # an outline that is not closed: a solid nobody can build
+    _two_boxes(proj / "docs" / "good.ifc", 0.0)
+    sys.path.insert(0, str(HERE / "ptools"))
+    from ifc_model import Model
+    m = Model("x")
+    m.prism("IfcWall", "W-1", [(0, 0), (4, 0), (4, 1), (0, 1)], 0, 3)
+    m.save(proj / "docs" / "bad.ifc")
+    text = (proj / "docs" / "bad.ifc").read_text()
+    (proj / "docs" / "bad.ifc").write_text(re.sub(
+        r"(IFCEXTRUDEDAREASOLID\(.*),[^,]*\);", r"\1,0.);", text, flags=re.I))
   if name == "images":
     for i in range(14):
       _noise(proj / f"p{i}.png")
@@ -231,10 +242,12 @@ def main() -> int:
     checks["continued after an error"] = "resume 1:" in logs
   if name == "plain_nofile":
     checks["asked once for the missing file"] = "plain: 1 files missing" in logs and "plain: 0 files missing" in logs
-  if name in ("plain_clash", "plain_contact"):
-    checks["the overlap went to the author once"] = logs.count("plain: overlaps in the IFC model") == 1
+  if name in ("plain_clash", "plain_contact", "plain_shape"):
+    checks["the overlap went to the author once"] = logs.count("plain: faults in the IFC model") == 1
     checks["the repaired model is there"] = (
         out.with_name("model.ifc").read_bytes() == (proj / "docs" / "good.ifc").read_bytes())
+  if name == "plain_shape":
+    checks["the reason went to the author"] = "An element with no shape is absent" in fake or "NO SHAPE" in fake
   if name == "plain_clash_break":
     checks["the broken file was put back"] = "the correction broke 1 file(s); restored 1" in logs
   if name == "images":
@@ -280,7 +293,7 @@ def main() -> int:
         and logs.count("signal=True") == 1)
   if name == "guides":
     checks["the guide and its tools were in the first message"] = (
-        "msgs=2 " in fake and "guides=1 cost_card=1 " in fake.split("msgs=2 ", 1)[1][:200])
+        re.search(r"msgs=2 [^\n]*guides=1 [^\n]*cost_card=1 ", fake) is not None)
     checks["the harness logged the guide"] = "work guides: Take-off, estimate and cost" in logs
     checks["its checks came back in the review"] = "checks of your work guides" in fake
   if name == "late":
@@ -307,18 +320,18 @@ def main() -> int:
     checks["the harness found the file by itself"] = (
         "deliverables: 0" in logs and "memo: 1 documents found" in logs)
     checks["the proof was looked for in it"] = (
-        "proof=1," in logs and "memo: 0 of 2 points with no proof at the end" in logs)
+        "proof=1," in logs and "memo: 0 of 3 points with no proof at the end" in logs)
   if name == "memo":
     checks.pop("deliverable is valid JSON")
     checks["the memo is there"] = "10 kN" in (
         out.with_suffix(".txt").read_text() if out.with_suffix(".txt").exists() else "")
     checks["the brief came before the work"] = (
-        "memo=True" in logs and "memo: 1 asks, 1 leads" in logs
+        "memo=True" in logs and "memo: 1 asks, 2 leads, 1 of them on the order" in logs
         and logs.index("memo: 1 asks") < logs.index("result.txt"))
     checks["the author got it"] = "proof='asked'" not in logs and "proof=asked" in logs
     checks["the wrong quote came back once"] = (
         "proof=1," in logs and "have no proof yet" in fake 
-        and "memo: 0 of 2 points with no proof at the end" in logs)
+        and "memo: 0 of 3 points with no proof at the end" in logs)
   if name == "first":
     checks["the checks came during the work"] = (
         "first delivery: checks ran" in logs and "on this first version" in fake
@@ -351,6 +364,8 @@ def main() -> int:
   ok = all(checks.values())
   print("PASS" if ok else "FAIL", name)
   shutil.rmtree(base, ignore_errors=True)
+  for left in ("/tmp/check_limits.py", "/tmp/ask_check.json"):  # not for the next scenario
+    pathlib.Path(left).unlink(missing_ok=True)
   for d in ("/tmp/.ple_snapshot", "/tmp/.ple_backup", "/tmp/doc_index"):
     shutil.rmtree(d, ignore_errors=True)
   return 0 if ok else 1

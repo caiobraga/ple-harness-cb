@@ -25,7 +25,10 @@ Deterministic helper tools that the harness copies into the task container
 | `drawing_set.py` | Markups of a drawing set, references between sheets, sheets that a change affects. |
 | `rules.py` | The sentences that decide between documents: precedence, withdrawn, void, exceptions. |
 | `limit_cover.py` | The limits that the project's documents state ("must not exceed", "not less than") and that no line of `/tmp/check_limits.py` compares. `limits.py` calls it. |
-| `clash.py` | Overlaps between the solids of an IFC model (separating axes on convex parts), and the separate groups of each network. It needs ifcopenshell and numpy. |
+| `clash.py` | Overlaps between the solids of an IFC model (separating axes on convex parts), equipment and runs that touch a wall, a column or another service side by side with no gap, elements with no usable shape, and the separate groups of each network. It needs numpy, and reads extruded solids without ifcopenshell. |
+| `ifc_plain.py` | Writes IFC4 for `ifc_model.py` and reads extruded solids with the standard library only. It says why a solid cannot be built (crossed outline, no depth, a REAL written as an integer, a missing reference). |
+| `hydraulics.py` | Weirs, orifices, pond routing, runoff and unit hydrographs (SCS), culverts, hydraulic jump. Each function states its equation and units. |
+| `sequence.py` | The order of steps: finds loops (each step waits for the next) and needs that no step meets. |
 | `snapshot.py` | Records the size and SHA-1 of each input file at the start (and copies them if they fit in 200 MB), reports inputs that changed or were deleted, and backs up and restores deliverables around the review turn (the restore is atomic). |
 
 ## doc_index usage
